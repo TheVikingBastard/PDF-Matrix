@@ -1,0 +1,72 @@
+PDF Matrix 3.14   /   Win98 Reborn   /   x64
+© 2026 Artur Bogacz. Program powstał z pomocą ChatGPT.
+Kod PDF Matrix i instalatora jest dostępny na GNU AGPL v3 lub nowszej.
+Pełna licencja jest w app/LICENSE.txt. Program jest udostępniany bez gwarancji.
+
+Zawartość instalacji
+• app zawiera kod wykonywany bezpośrednio przez interpreter, zasoby,
+  instrukcję README.txt i dwa modele OCR (app/assets/tessdata).
+• Source zawiera kod programu startowego, instalatora, testy aplikacji
+  i skrypty do budowania zasobów. Pliki źródłowe MuPDF 1.28.2 i PyMuPDF
+  1.28.2 są w archiwach tar.xz. Z pakietu źródłowego PyMuPDF pominięto
+  wyłącznie katalog tests. Oficjalne źródła i instrukcje kompilacji są
+  również dostępne na stronach wymienionych poniżej.
+• runtime zawiera lokalnego Pythona 3.13.17 dla Windows x64, Tcl/Tk 8.6.15
+  i biblioteki. Licencje są w runtime/LICENSE.txt, runtime/tcl/*/license.terms
+  oraz w katalogach *.dist-info w runtime/Lib/site-packages. Modele OCR
+  zachowują własne warunki Apache 2.0. Microsoft Visual C++ Runtime
+  podlega warunkom firmy Microsoft (https://aka.ms/VCRedistLicense).
+
+Odtworzenie instalatora z plików instalacji
+Pracuj w kopii. W osobnym, pustym katalogu roboczym na Linuksie
+(np. Debian 13) potrzebujesz Python 3, ImageMagick, NSIS 3.11 z MUI2
+oraz MinGW-w64 x86_64 (GCC posix i windres). Użyj poniższych poleceń,
+podstawiając za ROOT ścieżkę do katalogu z zainstalowanym programem.
+
+ROOT="/sciezka/do/PDFMatrix"
+cp "$ROOT"/Source/* .
+mkdir -p src stage downloads tkrun/DLLs tkrun/Lib vc
+cp -r "$ROOT/app" src/
+cp -r "$ROOT/runtime/Lib/tkinter" tkrun/Lib/
+cp -r "$ROOT/runtime/tcl" tkrun/
+cp "$ROOT/runtime/tcl/tcl8.6/license.terms" downloads/tcl-license.terms
+cp "$ROOT/runtime/msvcp140.dll" vc/msvcp140.dll_amd64
+for f in tcl86t.dll tk86t.dll zlib1.dll _tkinter.pyd
+do
+  cp "$ROOT/runtime/$f" tkrun/DLLs/
+done
+cp resources.py monitor.py src/
+cp test_*.py src/app/
+
+Pobierz poniższe cztery pliki do downloads. Zachowaj nazwy z SHA256.txt.
+https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip
+https://pypi.org/project/PyMuPDF/1.28.2/#files   (cp310-abi3-win_amd64)
+https://pypi.org/project/pillow/13.0.0/#files    (cp313-cp313-win_amd64)
+https://pypi.org/project/fonttools/4.69.1/#files (py3-none-any)
+
+sha256sum -c SHA256.txt
+sh compile.sh
+python3 prepare.py
+makensis -INPUTCHARSET UTF8 setup.nsi
+
+Wynik znajdziesz o jeden folder wyżej. Do uruchomienia instalatora
+na Windows nie potrzeba wyżej wymienionych narzędzi. Test interfejsu
+i silnika PDF uruchomisz poleceniem PDFMatrix.exe --self-test.
+Instalator wykonuje go automatycznie w trybie bez podwyższonych uprawnień.
+Przy instalacji z prawami administratora sprawdza obecność wymaganych
+plików. Program uruchom z menu Start na zwykłym koncie.
+
+Dodatkowe źródła i pochodzenie składników
+https://www.python.org/ftp/python/3.13.17/amd64/tcltk.msi
+https://github.com/tcltk/tcl/tree/core-8-6-15
+https://github.com/tcltk/tk/tree/core-8-6-15
+https://aka.ms/vc14/vc_redist.x64.exe  (msvcp140.dll x64 14.52.37025)
+https://mupdf.com/downloads/archive/mupdf-1.28.2-source.tar.gz
+https://pypi.org/project/pymupdf/1.28.2/#files  (pymupdf-1.28.2.tar.gz)
+https://github.com/tesseract-ocr/tessdata_fast
+https://nsis.sourceforge.io/
+https://www.mingw-w64.org/
+
+Archiwum MuPDF powstało przez zmianę kompresji gzip na xz bez zmiany
+zawartości tar. Skrypt sources.py przygotowuje archiwum PyMuPDF
+z oryginalnego pakietu źródłowego w katalogu downloads.

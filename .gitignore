@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+downloads
+vc
+tkrun
+*.tar.xz
+/stage/
+/checked/
+/launcher.o
+/*.nsh
+/*.bmp
+/setup.ico
+*.log
+*.exe

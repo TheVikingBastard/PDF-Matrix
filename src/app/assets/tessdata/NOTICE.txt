@@ -1,0 +1,4 @@
+Tesseract OCR • tessdata_fast
+https://github.com/tesseract-ocr/tessdata_fast
+Unmodified Polish (pol.traineddata) and English (eng.traineddata) models.
+License: Apache License 2.0, see LICENSE in this folder.
