@@ -28,7 +28,7 @@ cp(dl/'tcl-license.terms',r/'tcl/tcl8.6/license.terms')
 cp('vc/msvcp140.dll_amd64',r/'msvcp140.dll')
 for f in ('pymupdf-1.28.2-cp310-abi3-win_amd64.whl','pillow-13.0.0-cp313-cp313-win_amd64.whl','fonttools-4.69.1-py3-none-any.whl'):
     unpack(f,r/'Lib/site-packages')
-for f in ('mupdf-1.28.2.tar.xz','pymupdf-1.28.2.tar.xz','launcher.c','launcher.rc','compile.sh','pm_start.py','prepare.py','sources.py','setup.nsi','BUILD.txt','SHA256.txt'):
+for f in ('mupdf-1.28.2.tar.xz','pymupdf-1.28.2.tar.xz','launcher.c','check.c','launcher.rc','compile.sh','pm_start.py','prepare.py','sources.py','setup.nsi','BUILD.txt','SHA256.txt'):
     if Path(f).is_file():cp(f,s/f)
 for f in [*Path('src/app').glob('test_*.py'),Path('src/resources.py'),Path('src/monitor.py')]:cp(f,s/f.name)
 subprocess.run(['convert',str(a/'assets/header.png'),'-resize','150x57','-background','#010a07','-gravity','center','-extent','150x57','-alpha','off','-type','TrueColor','BMP3:banner.bmp'],check=True)

@@ -6,7 +6,7 @@
 
 Polski czytnik i edytor PDF dla Windows x64 z interfejsem inspirowanym Windows 98. Powstał w przypływie inspiracji i nostalgii za czasami, kiedy przyciski wyglądały jak przyciski.
 
-**[Wydania i instalator dla Windows](https://github.com/TheVikingBastard/PDF-Matrix/releases)** · [Instrukcja obsługi](src/app/README.txt) · [Licencja](LICENSE)
+**[Pobierz PDF Matrix 3.14 R4 dla Windows x64](https://github.com/TheVikingBastard/PDF-Matrix/releases/download/v3.14-r4/PDF_Matrix_3.14_Setup_x64_R4.exe)** · [Instrukcja obsługi](src/app/README.txt) · [Licencja](LICENSE)
 
 ## Co potrafi
 
@@ -20,13 +20,13 @@ Dokumenty i skany są przetwarzane lokalnie. OCR działa w pamięci, więc orygi
 
 ## Instalacja
 
-1. W sekcji **Releases** pobierz plik EXE z wydania 3.14 R2. Jeśli masz już zainstalowaną poprzednią wersję, zamknij ją i odinstaluj w Ustawieniach Windows.
+1. Pobierz instalator z [wydania 3.14 R4](https://github.com/TheVikingBastard/PDF-Matrix/releases/tag/v3.14-r4) i uruchom go dwuklikiem. Jeśli masz starszą wersję, zapisz dokumenty i zamknij program. Instalator sprawdzi, czy pliki są używane, i zaproponuje odinstalowanie poprzedniej wersji. Po jej usunięciu uruchom instalator R4 ponownie.
 2. Wybierz **Dla wszystkich użytkowników** i zatwierdź zgodę administratora, aby zainstalować w Program Files. Opcja **Tylko dla mnie** instaluje w profilu użytkownika bez podwyższania uprawnień.
 3. Wybierz pusty lub nowy folder i kliknij **Zainstaluj**. Program znajdziesz w menu Start.
 
 Instalator zawiera środowisko wykonawcze i oba modele OCR. Instalacja działa offline. Domyślny czytnik PDF wybierasz samodzielnie w Windows.
 
-Wydanie R2 nie ma podpisu cyfrowego. SmartScreen może pokazać komunikat o nieznanym wydawcy. Przed uruchomieniem sprawdź źródło pliku oraz jego sumę SHA-256 w opisie wydania.
+Instalator R4 nie ma podpisu cyfrowego. SmartScreen może pokazać komunikat o nieznanym wydawcy. Przed uruchomieniem sprawdź źródło pliku oraz jego sumę SHA-256 w opisie wydania.
 
 ## Uruchomienie ze źródeł
 

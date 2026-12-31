@@ -1,8 +1,8 @@
 #include <windows.h>
 1 ICON "src/app/assets/PDFMatrix.ico"
 1 VERSIONINFO
-FILEVERSION 3,14,0,6
-PRODUCTVERSION 3,14,0,6
+FILEVERSION 3,14,0,8
+PRODUCTVERSION 3,14,0,8
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -12,7 +12,7 @@ BEGIN
   BEGIN
    VALUE "CompanyName", "Artur Bogacz\0"
    VALUE "FileDescription", "PDF Matrix 3.14 - Win98 Reborn\0"
-   VALUE "FileVersion", "3.14.0.6\0"
+   VALUE "FileVersion", "3.14.0.8\0"
    VALUE "InternalName", "PDFMatrix\0"
    VALUE "OriginalFilename", "PDFMatrix.exe\0"
    VALUE "ProductName", "PDF Matrix 3.14\0"

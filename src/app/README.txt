@@ -5,7 +5,7 @@ PDF Matrix powstał w przypływie inspiracji i nostalgii za Windows 98.
 Program stworzył Artur Bogacz z pomocą ChatGPT.
 
 Instalacja
-1. Uruchom PDF_Matrix_3.14_Setup_x64_R2.exe. Wybierz „Dla wszystkich
+1. Uruchom PDF_Matrix_3.14_Setup_x64_R4.exe. Wybierz „Dla wszystkich
    użytkowników”, aby zainstalować w Program Files i zatwierdź prośbę
    Windows o zgodę administratora. Opcja „Tylko dla mnie” instaluje
    w profilu bieżącego użytkownika bez podwyższania uprawnień.
@@ -14,6 +14,17 @@ Instalacja
 3. Aby zmienić domyślny czytnik, wybierz Plik > Aplikacje domyślne Windows,
    wyszukaj .pdf i wskaż PDF Matrix 3.14. Ikoną dokumentów jest zielona
    kartka PDF, a ikoną programu monitor z zieloną literą M.
+
+Zmiana wydania i odinstalowywanie
+• Zamknij poprzedni deinstalator i uruchom R4 zwykłym dwuklikiem.
+  Jeśli program jest już zainstalowany, instalator sprawdzi, czy jego
+  pliki są używane. Nie zamyka procesów ani nie zapisuje dokumentów.
+• Jeśli pojawi się pytanie o uruchomienie deinstalatora, potwierdź.
+  Po usunięciu poprzedniej wersji uruchom R4 ponownie.
+• Jeśli pierwszą wersję zainstalowano jako administrator w Program Files,
+  przy odmowie dostępu uruchom oryginalny Uninstall.exe z tego folderu
+  jako administrator na tym samym koncie.
+• Odinstalowanie R4 jest dostępne w Ustawieniach Windows w Aplikacjach.
 
 Start
 • Na ekranie startowym wybierz „Otwórz PDF…” lub „Połącz pliki…”.

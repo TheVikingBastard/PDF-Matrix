@@ -21,6 +21,51 @@ BG='#c0c0c0'
 NAVY=msg.NAVY
 FILES=[('Dokument PDF','*.pdf'),('Wszystkie pliki','*.*')]
 
+def _startup_bounds(root):
+    """Primary monitor in Tk screen units, excluding the Windows taskbar."""
+    work=(0,0,root.winfo_screenwidth(),root.winfo_screenheight())
+    frame=(16,58)
+    if sys.platform=='win32':
+        import ctypes as c
+        from ctypes.wintypes import RECT
+        api=windowicon._user32()
+        r=RECT()
+        if api.SystemParametersInfoW(0x0030,0,c.byref(r),0) and r.right>r.left and r.bottom>r.top:
+            work=(r.left,r.top,r.right,r.bottom)
+        # Standard resizable window with the native menu. Refine once Tk maps it.
+        border=RECT()
+        if api.AdjustWindowRectEx(c.byref(border),0x00cf0000,True,0):
+            frame=(border.right-border.left,border.bottom-border.top)
+    return work,frame
+
+def _place_reader(root,work,frame):
+    left,top,right,bottom=work
+    dw,dh=frame
+    available_w=max(1,right-left-dw)
+    available_h=max(1,bottom-top-dh)
+    w=min(1170,available_w,max(870,available_w-24))
+    h=min(845,available_h,max(450,available_h-16))
+    x=left+(available_w-w)//2
+    y=top+(available_h-h)//2
+    root.minsize(min(870,w),min(450,h))
+    root.geometry(f'{w}x{h}+{x}+{y}')
+
+def _refine_startup(root,work,estimated):
+    if sys.platform!='win32' or root.state()!='normal':return
+    import ctypes as c
+    from ctypes.wintypes import RECT
+    api=windowicon._user32()
+    hwnd=api.GetAncestor(root.winfo_id(),windowicon.GA_ROOT)
+    rect=RECT()
+    if not hwnd or not api.GetWindowRect(c.c_void_p(hwnd),c.byref(rect)):return
+    width,height=root.winfo_width(),root.winfo_height()
+    if width<=1 or height<=1:return
+    frame=(rect.right-rect.left-width,rect.bottom-rect.top-height)
+    if frame!=estimated and min(frame)>=0:
+        _place_reader(root,work,frame)
+        root.update_idletasks()
+
+
 class Reader(SelectionTools,tk.Tk):
     def __init__(self,check=False):
         identity.app_id()
@@ -30,8 +75,8 @@ class Reader(SelectionTools,tk.Tk):
         super().__init__()
         self.title(identity.NAME)
         self.start=None
-        self.geometry(f'{min(1170,self.winfo_screenwidth()-40)}x{min(845,self.winfo_screenheight()-95)}+15+15')
-        self.minsize(870,450)
+        work,frame=_startup_bounds(self)
+        _place_reader(self,work,frame)
         self.configure(bg=BG)
         self.ui=('Tahoma',-max(11,min(15,round(self.winfo_fpixels('1i')/9))))
         self.option_add('*Font',self.ui)
@@ -95,6 +140,7 @@ class Reader(SelectionTools,tk.Tk):
             self.withdraw()
             self.start=identity.home(self)
             return
+        _refine_startup(self,work,frame)
         if len(sys.argv)>1:
             try:self.open_path(sys.argv[1])
             except Exception as exc:

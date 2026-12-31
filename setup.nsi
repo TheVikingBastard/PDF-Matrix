@@ -20,12 +20,12 @@ Name "PDF Matrix 3.14"
 Caption "Instalacja PDF Matrix 3.14"
 UninstallCaption "Odinstalowywanie PDF Matrix 3.14"
 BrandingText "Win98 Reborn   •   Artur Bogacz"
-OutFile "../PDF_Matrix_3.14_Setup_x64_R2.exe"
+OutFile "../PDF_Matrix_3.14_Setup_x64_R4.exe"
 InstallDir "$LOCALAPPDATA\Programs\PDFMatrix"
-VIProductVersion "3.14.0.6"
+VIProductVersion "3.14.0.8"
 VIAddVersionKey /LANG=1045 "ProductName" "PDF Matrix 3.14"
 VIAddVersionKey /LANG=1045 "FileDescription" "Instalator PDF Matrix 3.14 (x64)"
-VIAddVersionKey /LANG=1045 "FileVersion" "3.14.0.6"
+VIAddVersionKey /LANG=1045 "FileVersion" "3.14.0.8"
 VIAddVersionKey /LANG=1045 "ProductVersion" "3.14"
 VIAddVersionKey /LANG=1045 "CompanyName" "Artur Bogacz"
 VIAddVersionKey /LANG=1045 "LegalCopyright" "© 2026 Artur Bogacz"
@@ -58,6 +58,18 @@ Page custom ChooseScope LeaveScope
 !insertmacro MUI_LANGUAGE "Polish"
 XPStyle off
 
+!macro CheckLocks folder scope failed cancelled
+  InitPluginsDir
+  ClearErrors
+  File /oname=$PLUGINSDIR\check.exe "check.exe"
+  IfErrors ${failed}
+  ExecWait '"$PLUGINSDIR\check.exe" "${folder}" ${scope}' $R6
+  IfErrors ${failed}
+  StrCmp $R6 1 ${cancelled}
+  StrCmp $R6 0 +2
+  Goto ${failed}
+!macroend
+
 Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "PDF Matrix wymaga 64-bitowego systemu Windows." /SD IDOK
@@ -86,19 +98,43 @@ Function .onInit
     MessageBox MB_OK|MB_ICONSTOP "Instalator jest już uruchomiony." /SD IDOK
     Abort
   ${EndIf}
-  ReadRegStr $0 HKLM "${ARP}" "InstallLocation"
-  ${If} $0 != ""
-  ${AndIf} ${FileExists} "$0\PDFMatrix.exe"
+  StrCpy $R8 "machine"
+  ReadRegStr $R9 HKLM "${ARP}" "InstallLocation"
+  ReadRegStr $R7 HKLM "${ARP}" "UninstallString"
+  ${If} $R9 != ""
+  ${AndIf} ${FileExists} "$R9\PDFMatrix.exe"
     Goto existing
   ${EndIf}
-  ReadRegStr $0 HKCU "${ARP}" "InstallLocation"
-  ${If} $0 != ""
-  ${AndIf} ${FileExists} "$0\PDFMatrix.exe"
+  StrCpy $R8 "user"
+  ReadRegStr $R9 HKCU "${ARP}" "InstallLocation"
+  ReadRegStr $R7 HKCU "${ARP}" "UninstallString"
+  ${If} $R9 != ""
+  ${AndIf} ${FileExists} "$R9\PDFMatrix.exe"
     Goto existing
   ${EndIf}
   Return
 existing:
-  MessageBox MB_OK|MB_ICONINFORMATION "Znaleziono PDF Matrix w folderze $0.$\r$\nZamknij program i odinstaluj poprzednie wydanie w Ustawieniach Windows przed ponowną instalacją." /SD IDOK
+  IfSilent cancel_old
+  StrCmp $R7 '"$R9\Uninstall.exe"' 0 old_manual
+  IfFileExists "$R9\Uninstall.exe" 0 old_manual
+  IfFileExists "$R9\app\reader.py" 0 old_manual
+  IfFileExists "$R9\runtime\python313.dll" 0 old_manual
+  ; Do not launch an existing user installation with elevated privileges.
+  StrCmp $Elevated 0 +2
+  Goto old_manual
+  !insertmacro CheckLocks "$R9" "$R8" old_check_error cancel_old
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Znaleziono PDF Matrix 3.14 w folderze:$\r$\n$R9$\r$\n$\r$\nNie wykryto blokady podczas sprawdzania. Czy uruchomić deinstalator tej wersji?$\r$\n$\r$\nPo zakończeniu odinstalowywania uruchom instalator R4 jeszcze raz." /SD IDNO IDNO cancel_old
+  ClearErrors
+  ExecShell "open" "$R9\Uninstall.exe"
+  IfErrors old_manual
+  Quit
+old_check_error:
+  MessageBox MB_OK|MB_ICONEXCLAMATION "Nie udało się uruchomić diagnostyki. Instalacja pozostała bez zmian." /SD IDOK
+  Goto cancel_old
+old_manual:
+  MessageBox MB_OK|MB_ICONINFORMATION "Znaleziono PDF Matrix w folderze $R9.$\r$\nUruchom instalator R4 bez opcji „Uruchom jako administrator” lub odinstaluj poprzednie wydanie w Ustawieniach Windows." /SD IDOK
+cancel_old:
+  SetErrorLevel 1
   Abort
 FunctionEnd
 
@@ -311,17 +347,50 @@ FunctionEnd
 
 Section "Uninstall"
   SetOutPath "$TEMP"
+  IfSilent try_delete
+  DetailPrint "Sprawdzanie plików PDF Matrix i procesów OCR…"
+  !insertmacro CheckLocks "$INSTDIR" user check_failed cancelled
+try_delete:
+  StrCpy $2 4
 again:
-  IfFileExists "$INSTDIR\PDFMatrix.exe" 0 clean
-  ClearErrors
-  Delete "$INSTDIR\PDFMatrix.exe"
-  IfErrors 0 clean
-  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Zamknij wszystkie okna PDF Matrix i kliknij Ponów próbę." /SD IDCANCEL IDRETRY again
+  StrCpy $3 "$INSTDIR\PDFMatrix.exe"
+  System::Call 'kernel32::DeleteFileW(w r3)i.r0 ?e'
+  Pop $1
+  StrCmp $0 0 +2
+  Goto clean
+  StrCmp $1 2 clean
+  StrCmp $1 3 clean
+  IntOp $2 $2 - 1
+  IntCmp $2 0 give_reason
+  Sleep 350
+  Goto again
+give_reason:
+  StrCpy $4 "Windows nie pozwolił usunąć pliku."
+  ${If} $1 == 5
+    StrCpy $4 "Odmowa dostępu. Sprawdź uprawnienia, atrybut „Tylko do odczytu” i to, czy plik jest używany."
+  ${ElseIf} $1 == 32
+  ${OrIf} $1 == 33
+    StrCpy $4 "Inny proces blokuje plik. Zapisz pracę i zamknij powiązaną aplikację."
+  ${EndIf}
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$4$\r$\n$3$\r$\nKod Windows: $1" /SD IDCANCEL IDRETRY try_delete
+  Goto cancelled
+check_failed:
+  MessageBox MB_OK|MB_ICONSTOP "Nie udało się uruchomić diagnostyki. Nie usunięto żadnego pliku." /SD IDOK
+cancelled:
   SetErrorLevel 1
   Abort
 clean:
-  !insertmacro Unregister
+  ClearErrors
   !include "remove.nsh"
+  IfFileExists "$INSTDIR\runtime\python313.dll" incomplete
+  IfFileExists "$INSTDIR\runtime\pythonw.exe" incomplete
+  IfFileExists "$INSTDIR\app\reader.py" incomplete
+  !insertmacro Unregister
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
+  Goto finished
+incomplete:
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Nie udało się usunąć wszystkich głównych plików programu. Zamknij aplikacje korzystające z tego folderu i ponów próbę. Wpis deinstalatora pozostanie w systemie." /SD IDCANCEL IDRETRY clean
+  Goto cancelled
+finished:
 SectionEnd
